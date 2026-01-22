@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AKUT — Operasyon Paneli (v2.3 • Panel Yönetimi + Sağ-Tık Menü)</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.8.0/dist/maplibre-gl.css" />
+    <script src="https://unpkg.com/maplibre-gl@5.8.0/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
+    <script src="https://unpkg.com/osmtogeojson@3.0.0-beta.5/osmtogeojson.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="Umay.css"> 
+    <link rel="stylesheet" href="Umay2.css">
+    <!--  Operasyon Kayıt yeri--> 
+    <script src="Umay.js"></script> 
+   
+    
+ <link rel="stylesheet" href="Umay3.css">
+<!--  AKUT Saha Personel Takip — Stabil Baz + Kalıcı Kayıt + Operasyon Yöneticisi (v6)
+- İstekler:
+  1) Sayfa yenilense bile çalışma verileri SİLİNMESİN (kalıcı kayıt: localStorage, otomatik geri yükleme)
+  2) Girişte operasyon adı ve cinsi girilebilsin; Yeni / Aç / Sil / Düzelt menüsü olsun
+
+Bu dosya, mevcut stabil bazın ÜZERİNE eklenecek UI ve JS mantığını içerir.
+Ekleme noktası: body etiketinden hemen önce yerleştirebilirsiniz.
+-->
+
+
+
+
+
+</head>
+<body>
+    <div id="map"></div>
+
+    <!-- üst -->
+    <div class="topbar" id="topbar">
+        <div class="cluster">
+            <div class="opbar">
+                <div class="logo">AKUT</div>
+                <div class="opmeta">
+                    <div class="t">Operasyon Paneli</div>
+                    <div class="s">Canlı • <span id="today"></span> • <span id="clock">--:--</span></div>
+                </div>
+            </div>
+
+            <div class="search">
+                <button id="btnMenu" class="btn">≡ Menüler</button>
+                <input id="q" placeholder="Yer/Ekip ara…" />
+                <button id="btnQ" class="btn">Ara</button>
+            </div>
+        </div>
+
+        <div class="cluster">
+            <div class="wxbar" id="wxbar">
+                <span>🌬️ <b id="wxWind">–</b></span>
+                <span>🌧️ <b id="wxRain">–</b></span>
+                <span>❄️ <b id="wxSnow">–</b></span>
+                <span>🌡️ <b id="wxTemp">–</b></span>
+                <span>☀️ <b id="wxUV">–</b></span>
+                <span>🔥 <b id="wxFire">–</b></span>
+            </div>
+            <div class="placebar">📌 <span id="placeText" style="opacity:.92">Haritaya tıklayın (adres & rakım)</span> <span id="gpsBadge" style="margin-left:8px; opacity:.85"></span></div>
+        </div>
+    </div>
+
+    <!-- Hızlı Menü -->
+    <div id="quickMenu" class="quickmenu">
+        <h4>Genel</h4>
+        <div class="grid">
+            <button class="btn" data-act="toggle-right">📦 Panel</button>
+            <button class="btn" data-act="toggle-tools">🧰 Araçlar</button>
+            <button class="btn" data-act="toggle-draw">✏️ Çizim</button>
+        </div>
+
+        <div class="row">
+            <span>Şeffaflık</span>
+            <input id="overlayAlpha" type="range" min="20" max="100" value="95" title="Çizim/rota/deprem opaklık (%)" />
+        </div>
+
+        <h4 style="margin-top:8px">Paneller</h4>
+        <div class="grid" id="panelToggles">
+            <button class="btn" data-card="dashCard">📊 Dashboard</button>
+            <button class="btn" data-card="infoCard">ℹ️ Seçili Alan</button>
+            <button class="btn" data-card="riskCard">⚠️ Mikro Analiz</button>
+            <button class="btn" data-card="ecoCard">🌿 Çevresel</button>
+            <button class="btn" data-card="quakesCard">🛎️ Depremler</button>
+            <button class="btn" data-card="teamsCard">👥 Ekipler</button>
+            <button class="btn" data-card="msgCard">📝 Mesajlar</button>
+            <button class="btn" data-act="show-all-cards">🧱 Hepsini Aç</button>
+            <button class="btn" data-act="hide-all-cards">🧹 Hepsini Kapat</button>
+        </div>
+
+        <h4 style="margin-top:8px">Taban & Navigasyon</h4>
+        <div class="grid">
+            <button class="btn" data-base="osm">OSM</button>
+            <button class="btn" data-base="sat">Uydu</button>
+            <button class="btn" data-base="topo">Topo</button>
+            <button class="btn" data-act="toggle-3d">🗻 3D</button>
+            <button class="btn" data-act="focus-teams">🎯 Tüm Ekipler</button>
+            <button class="btn" data-act="route-me-target">🧭 Ben→Hedef</button>
+        </div>
+
+        <div class="grid" style="margin-top:6px">
+            <button class="btn" data-act="toggle-match">🧲 Yol Eşleme</button>
+            <button class="btn" data-act="tts-repeat">🔊 Tekrar Et</button>
+            <button class="btn" data-act="toggle-quake-tr">🇹🇷 Deprem: TR</button>
+            <button class="btn" data-act="toggle-quake-window">⏱ 24s Modu</button>
+        </div>
+
+     <!--<h4 style="margin-top:8px">Görünüm</h4>
+        <div class="grid">
+            <button class="btn" data-act="map-only">🧼 Sadece Harita</button>
+            <button class="btn" data-act="map-normal">↩️ Normal Görünüm</button>
+        </div> -->
+    </div>
+
+    <!-- Sol araçlar -->
+    <div class="tools" id="toolsCol">
+        <button class="tool" id="btnMe">📍 Ben Takip: Kapalı</button>
+        <button class="tool" id="btnTeams">👥 Ekipler (odak+rota)</button>
+        <button class="tool" id="btnBaseCycle">🛰️ Taban Değiş</button>
+        <button class="tool" id="btnWS">🔌 WS Bağlan</button>
+    </div>
+
+    <!-- Çizim paneli -->
+    <div class="drawpanel" id="drawPanel">
+        <button class="btn" data-draw="flag">🚩 Bayrak</button>
+        <button class="btn" data-draw="text">📝 Yazı</button>
+        <label style="display:flex; align-items:center; gap:6px">Renk <input type="color" id="fillColor" class="colorpick" value="#ff0000" /></label>
+        <label style="display:flex; align-items:center; gap:6px">Opak <input type="range" id="fillAlpha" class="range" min="5" max="40" value="18" /></label>
+        <button class="btn" data-draw="polyline">〰️ Çizgi</button>
+        <button class="btn" data-draw="polygon">🔺 Çokgen</button>
+        <button class="btn" data-draw="rect">▭ Dikdörtgen</button>
+        <button class="btn" data-draw="square">▣ Kare</button>
+        <button class="btn" data-draw="circle">◯ Daire</button>
+        <button class="btn" id="btnFinish">✅ Bitir</button>
+        <button class="btn" id="btnSelDel">🧹 Seçiliyi Sil</button>
+        <button class="btn" id="btnClearAll">🧽 Hepsini Sil</button>
+        <button class="btn" id="btnRouteAB">🧭 A-B Rota</button>
+        <select id="routeMode" class="btn" title="Rota modu">
+            <option value="car">🚗 Araç</option>
+            <option value="foot">🚶 Yürüme</option>
+        </select>
+        <button class="btn" id="btnRouteClear">🗑️ Rota Sil</button>
+        <button class="btn" id="btnNav">🔊 Navigasyon</button>
+    </div>
+
+    <!-- Sağ panel (kartlar × ile kapanır) -->
+    <div class="right" id="rightPanel">
+
+        <div class="card" id="dashCard" style="display:none">
+            <div class="hdr">
+                <div class="ttl">📊 Gösterge Paneli</div>
+                <div class="actions"><small style="opacity:.75">Gerçek zamanlı</small><button class="xbtn" data-close="dashCard">×</button></div>
+            </div>
+            <div class="body">
+                <div id="kpis" style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px">
+                    <div class="k" style="background:rgba(255,255,255,.10); border:1px solid var(--stroke); border-radius:10px; padding:8px; text-align:center">
+                        <div style="font:700 12px system-ui; opacity:.8">Sıcaklık</div>
+                        <div id="kpiTemp" style="font:900 18px system-ui">–</div>
+                        <div id="barTemp" style="height:6px; border-radius:999px; background:rgba(255,255,255,.15); overflow:hidden"><div style="height:100%; width:0%"></div></div>
+                    </div>
+                    <div class="k" style="background:rgba(255,255,255,.10); border:1px solid var(--stroke); border-radius:10px; padding:8px; text-align:center">
+                        <div style="font:700 12px system-ui; opacity:.8">Rüzgâr</div>
+                        <div id="kpiWind" style="font:900 18px system-ui">–</div>
+                        <div id="barWind" style="height:6px; border-radius:999px; background:rgba(255,255,255,.15); overflow:hidden"><div style="height:100%; width:0%"></div></div>
+                    </div>
+                    <div class="k" style="background:rgba(255,255,255,.10); border:1px solid var(--stroke); border-radius:10px; padding:8px; text-align:center">
+                        <div style="font:700 12px system-ui; opacity:.8">Yağış Olası.</div>
+                        <div id="kpiRain" style="font:900 18px system-ui">–</div>
+                        <div id="barRain" style="height:6px; border-radius:999px; background:rgba(255,255,255,.15); overflow:hidden"><div style="height:100%; width:0%"></div></div>
+                    </div>
+                    <div class="k" style="background:rgba(255,255,255,.10); border:1px solid var(--stroke); border-radius:10px; padding:8px; text-align:center">
+                        <div style="font:700 12px system-ui; opacity:.8">Nem</div>
+                        <div id="kpiHum" style="font:900 18px system-ui">–</div>
+                        <div id="barHum" style="height:6px; border-radius:999px; background:rgba(255,255,255,.15); overflow:hidden"><div style="height:100%; width:0%"></div></div>
+                    </div>
+                </div>
+                <div style="margin-top:10px; display:grid; gap:10px">
+                    <canvas id="tempChart" height="120"></canvas>
+                    <canvas id="rainChart" height="120"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="infoCard">
+            <div class="hdr">
+                <div class="ttl">ℹ️ Seçili Alan Bilgisi</div>
+                <div class="actions"><button class="xbtn" data-close="infoCard">×</button></div>
+            </div>
+            <div class="body"><div id="polyInfo" style="opacity:.95">Henüz bir alan seçili değil.</div></div>
+        </div>
+
+        <div class="card" id="riskCard">
+            <div class="hdr">
+                <div class="ttl">⚠️ Mikro Analiz</div>
+                <div class="actions" style="display:flex; gap:6px">
+                    <button class="act" id="btnRisk">Analiz Et</button>
+                    <button class="act" id="btnRiskLive">⚡ Canlı</button>
+                    <button class="xbtn" data-close="riskCard">×</button>
+                </div>
+            </div>
+            <div class="body" id="riskBody">Bir alan seçin ve “Analiz Et”e basın.</div>
+        </div>
+
+        <div class="card" id="ecoCard">
+            <div class="hdr">
+                <div class="ttl">🌿 Çevresel Analiz</div>
+                <div class="actions"><button class="act" id="btnEco">📥 Veriyi Çek</button><button class="xbtn" data-close="ecoCard">×</button></div>
+            </div>
+            <div class="body" id="ecoBody">Bir alan seçin ve “Veriyi Çek”e basın.</div>
+        </div>
+
+        <div class="card" id="quakesCard">
+            <div class="hdr">
+                <div class="ttl">🛎️ Depremler <span id="quakeHdr"> (son 1 saat)</span></div>
+                <div class="actions"><button class="act" id="btnRefreshQuake">↻</button><button class="xbtn" data-close="quakesCard">×</button></div>
+            </div>
+            <div class="body" id="quakeList" style="display:grid; gap:6px"></div>
+        </div>
+
+        <div class="card" id="teamsCard">
+            <div class="hdr">
+                <div class="ttl">👥 Ekipler</div>
+                <div class="actions"><small style="opacity:.7">Koord. gir → işaretle / odak / rota / bayrak</small><button class="xbtn" data-close="teamsCard">×</button></div>
+            </div>
+            <div class="body">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                    <input id="teamName" placeholder="Ekip adı (AKUT1, AKUT2, AFAD1…)" style="grid-column:1/3; height:34px; background:rgba(255,255,255,.10); border:1px solid var(--stroke); border-radius:10px; color:#fff; padding:0 10px; font:600 13px" />
+                    <input id="teamLon" placeholder="Lon" />
+                    <input id="teamLat" placeholder="Lat" />
+                    <button id="btnTeamAdd" class="act" style="grid-column:1/3">➕ Ekle/İşaretle</button>
+                </div>
+                <div id="teamsList" style="margin-top:8px; display:grid; gap:6px"></div>
+            </div>
+        </div>
+
+        <div class="card" id="msgCard">
+            <div class="hdr">
+                <div class="ttl">📝 Saha Mesajları</div>
+                <div class="actions"><button class="xbtn" data-close="msgCard">×</button></div>
+            </div>
+            <div class="body">
+                <div id="msgTable" style="display:grid; grid-template-columns:1fr auto; gap:8px"></div>
+                <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap">
+                    <button class="act" id="btnExportGeo">⬇️ GeoJSON</button>
+                    <button class="act" id="btnExportPNG">🖼️ PNG</button>
+                    <button class="act" id="btnExportPDF">📄 PDF</button>
+                    <button class="act" id="btnSave">💾 Kaydet</button>
+                    <button class="act" id="btnReplay">⏯ Yükle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- alt dock -->
+    <div class="dock" id="dock">
+        <button class="cta" id="btnHere">🧭 Ben Buradayım</button>
+        <button class="act" id="btnFlag">🚩 Bayrak</button>
+        <button class="act" id="btnRoute">🧭 Ben → Hedef</button>
+        <button class="act" id="btnDraw">✏️ Çizim</button>
+    </div>
+
+    <!-- hud -->
+    <div class="hud" id="hud">
+        <div class="legend" title="Risk Efsanesi">
+            <div style="display:flex; align-items:center">
+                <div class="scale"><div></div><div></div><div></div><div></div><div></div></div>
+                <div><div><b>Risk</b></div><div style="opacity:.9">Yüksek → Düşük</div></div>
+            </div>
+        </div>
+        <div class="coords" id="coords">Lon 29.04 • Lat 40.77 • Z 5.2</div>
+    </div>
+
+    <!-- map-only fab -->
+    <button id="fabMenu" class="btn fab">≡</button>
+
+    <!-- Sağ tık (ve uzun bas) bağlam menüsü -->
+    <div id="ctx" class="ctxmenu"></div>
+
+    <div class="toasts" id="toasts"></div>
+    <!-- map tanımlması başlangıç 
+    <script src="maplibre-gl.js"></script>
+    map tanımlması bitiş -->
+
+
+<script src="Umay2.js"></script>
+
+    <!--Eklenti Başlangıç-->
+   <!--  <script> 
+        /* INIT_DATA: Pasif duyuru (no-conflict) */
+        (function () {
+            var data = window.INIT_DATA || {};
+            try {
+                window.dispatchEvent(new CustomEvent('INIT_DATA_READY', { detail: data }));
+            } catch (e) {
+                // Eski tarayıcılar için basit fallback
+                var ev = document.createEvent('CustomEvent');
+                ev.initCustomEvent('INIT_DATA_READY', true, true, data);
+                window.dispatchEvent(ev);
+            }
+        })();
+    </script>  -->
+    <!-- Eklenti Sonu-->
+
+<script src="Umay3.js"></script>
+
+
+</body>
+</html>

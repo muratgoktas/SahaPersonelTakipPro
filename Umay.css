@@ -1,0 +1,508 @@
+
+        :root {
+            --glass: rgba(0,0,0,.36);
+            --glass-soft: rgba(0,0,0,.24);
+            --stroke: rgba(255,255,255,.18);
+            --txt: #eef3ff;
+            --accent: #f04438;
+        }
+
+        html, body, #map {
+            height: 100%;
+            margin: 0
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        #map {
+            position: relative;
+            z-index: 1
+        }
+
+        /* üst bar */
+        .topbar {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            top: 8px;
+            z-index: 10;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            pointer-events: none
+        }
+
+        .cluster {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            pointer-events: auto
+        }
+
+        .opbar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 8px 10px;
+            border-radius: 14px;
+            background: var(--glass);
+            border: 1px solid var(--stroke);
+            color: var(--txt);
+            backdrop-filter: blur(6px)
+        }
+
+        .logo {
+            width: 56px;
+            height: 38px;
+            border-radius: 10px;
+            background: #e02b2b;
+            display: grid;
+            place-items: center;
+            font: 700 18px system-ui;
+            color: #fff
+        }
+
+        .opmeta .t {
+            font-weight: 800;
+            font-size: 15px
+        }
+
+        .opmeta .s {
+            opacity: .85;
+            font-size: 12px
+        }
+
+        .search {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 8px;
+            background: var(--glass);
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            backdrop-filter: blur(6px)
+        }
+
+            .search input {
+                height: 34px;
+                width: 220px;
+                background: rgba(255,255,255,.10);
+                border: 1px solid var(--stroke);
+                border-radius: 10px;
+                color: #fff;
+                padding: 0 10px;
+                font: 600 13px
+            }
+
+            .btn, .tool, .act, .cta, .search select {
+                height: 34px;
+                padding: 0 10px;
+                border-radius: 10px;
+                border: 1px solid var(--stroke);
+                background: rgba(255,255,255,.18);
+                color: #fff;
+                font: 700 12px;
+                cursor: pointer
+            }
+
+        /* üst sağ: hava + yer */
+        .wxbar {
+            background: var(--glass-soft);
+            color: var(--txt);
+            border: 1px solid var(--stroke);
+            border-radius: 999px;
+            padding: 8px 14px;
+            font: 600 13px system-ui;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            white-space: nowrap;
+            backdrop-filter: blur(4px)
+        }
+
+        .placebar {
+            background: var(--glass);
+            color: var(--txt);
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            padding: 8px 10px;
+            font: 600 12px system-ui;
+            max-width: min(720px,60vw);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            backdrop-filter: blur(6px)
+        }
+
+        /* Hızlı menü (≡) */
+        .quickmenu {
+            position: absolute;
+            top: 56px;
+            left: 8px;
+            z-index: 12;
+            display: none;
+            min-width: 340px;
+            background: var(--glass);
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            color: var(--txt);
+            padding: 10px;
+            backdrop-filter: blur(8px)
+        }
+
+            .quickmenu h4 {
+                margin: 6px 0 4px;
+                font: 800 12px system-ui;
+                opacity: .85
+            }
+
+            .quickmenu .grid {
+                display: grid;
+                grid-template-columns: repeat(3,1fr);
+                gap: 6px
+            }
+
+                .quickmenu .grid .btn {
+                    height: 36px
+                }
+
+            .quickmenu .row {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                margin-top: 6px
+            }
+
+            .quickmenu input[type="range"] {
+                flex: 1
+            }
+
+        /* sol araç sütunu (gizli/açılır) */
+        .tools {
+            position: absolute;
+            left: 8px;
+            top: 96px;
+            z-index: 9;
+            display: none;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .tool {
+            min-width: 170px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 12px;
+            color: var(--txt);
+            background: var(--glass);
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            font: 700 13px system-ui;
+            cursor: pointer;
+            backdrop-filter: blur(6px)
+        }
+
+        /* sağ panel (gizli/açılır) */
+        .right {
+            position: absolute;
+            right: 8px;
+            top: 96px;
+            width: 460px;
+            z-index: 9;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            max-height: calc(100% - 96px - 120px);
+            overflow: auto;
+            scrollbar-width: thin
+        }
+
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--stroke);
+            border-radius: 14px;
+            color: var(--txt);
+            padding: 10px;
+            backdrop-filter: blur(6px)
+        }
+
+            .card .hdr {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px
+            }
+
+                .card .hdr .ttl {
+                    font: 800 14px system-ui
+                }
+
+                .card .hdr .actions {
+                    display: flex;
+                    gap: 6px;
+                    align-items: center
+                }
+
+            .card .body {
+                margin-top: 6px
+            }
+
+        .xbtn {
+            height: 26px;
+            padding: 0 8px;
+            border-radius: 8px;
+            border: 1px solid var(--stroke);
+            background: rgba(255,255,255,.10);
+            color: #fff;
+            font: 800 12px;
+            cursor: pointer
+        }
+
+        /* çizim paneli */
+        .drawpanel {
+            position: absolute;
+            left: 8px;
+            bottom: 118px;
+            z-index: 11;
+            display: none;
+            gap: 8px;
+            align-items: center;
+            background: var(--glass);
+            border: 1px solid var(--stroke);
+            color: var(--txt);
+            padding: 8px;
+            border-radius: 12px;
+            backdrop-filter: blur(6px)
+        }
+
+            .drawpanel .btn.active {
+                background: rgba(255,255,255,.92);
+                color: #111
+            }
+
+        .colorpick {
+            height: 34px;
+            width: 36px;
+            border-radius: 8px;
+            border: 1px solid var(--stroke);
+            background: #fff;
+            cursor: pointer
+        }
+
+        .range {
+            width: 120px
+        }
+
+        /* alt dock */
+        .dock {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 8px;
+            z-index: 9;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: var(--glass);
+            border: 1px solid var(--stroke);
+            border-radius: 16px;
+            padding: 8px;
+            max-width: calc(100% - 16px);
+            flex-wrap: wrap;
+            justify-content: center;
+            backdrop-filter: blur(6px)
+        }
+
+        .cta {
+            height: 46px;
+            background: var(--accent);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,.5);
+            border-radius: 12px;
+            font: 800 15px system-ui;
+            padding: 0 14px;
+            cursor: pointer
+        }
+
+        .act {
+            height: 46px;
+            background: rgba(255,255,255,.15);
+            color: var(--txt);
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            font: 700 13px system-ui;
+            padding: 0 12px;
+            cursor: pointer
+        }
+
+        /* hud */
+        .hud {
+            position: absolute;
+            right: 8px;
+            bottom: 8px;
+            z-index: 9;
+            display: flex;
+            gap: 8px;
+            align-items: flex-end
+        }
+
+        .legend {
+            background: var(--glass);
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            color: var(--txt);
+            padding: 8px 10px;
+            font: 700 12px system-ui;
+            backdrop-filter: blur(6px)
+        }
+
+            .legend .scale {
+                display: grid;
+                grid-template-rows: repeat(5,1fr);
+                gap: 2px;
+                width: 18px;
+                margin-right: 8px
+            }
+
+                .legend .scale div:nth-child(1) {
+                    background: #e23c3c
+                }
+
+                .legend .scale div:nth-child(2) {
+                    background: #ff8a1c
+                }
+
+                .legend .scale div:nth-child(3) {
+                    background: #ffd047
+                }
+
+                .legend .scale div:nth-child(4) {
+                    background: #79d12f
+                }
+
+                .legend .scale div:nth-child(5) {
+                    background: #0f8a0f
+                }
+
+        .coords {
+            background: var(--glass);
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            color: var(--txt);
+            padding: 8px 12px;
+            font: 800 12px system-ui;
+            backdrop-filter: blur(6px)
+        }
+
+        /* fab menü (sadece harita modunda görünür) */
+        .fab {
+            position: absolute;
+            left: 8px;
+            bottom: 8px;
+            z-index: 13;
+            display: none;
+            height: 42px
+        }
+
+        /* toast */
+        .toasts {
+            position: absolute;
+            left: 8px;
+            top: 96px;
+            z-index: 12;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            pointer-events: none
+        }
+
+        .toast {
+            background: var(--glass);
+            border: 1px solid var(--stroke);
+            color: var(--txt);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font: 700 12px system-ui;
+            pointer-events: auto;
+            backdrop-filter: blur(6px)
+        }
+
+        @media (max-width:1024px) {
+            .right {
+                width: calc(100% - 16px);
+                left: 8px;
+                top: auto;
+                bottom: 188px;
+                max-height: 44vh
+            }
+
+            .tools {
+                flex-direction: row;
+                top: auto;
+                bottom: 238px;
+                left: 8px;
+                right: 8px;
+                overflow: auto
+            }
+
+            .drawpanel {
+                left: 8px;
+                right: 8px;
+                bottom: 294px;
+                overflow: auto
+            }
+
+            .dock {
+                left: 8px;
+                transform: none;
+                right: 8px
+            }
+
+            .search input {
+                width: 170px
+            }
+        }
+
+        /* sağ tık bağlam menüsü */
+        .ctxmenu {
+            position: absolute;
+            z-index: 99;
+            display: none;
+            min-width: 220px;
+            background: var(--glass);
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            color: var(--txt);
+            padding: 6px;
+            backdrop-filter: blur(8px)
+        }
+
+            .ctxmenu .item {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                padding: 8px 10px;
+                border-radius: 10px;
+                cursor: pointer;
+                user-select: none
+            }
+
+                .ctxmenu .item:hover {
+                    background: rgba(255,255,255,.14)
+                }
+
+            .ctxmenu .sep {
+                height: 1px;
+                background: var(--stroke);
+                margin: 4px 0
+            }
+ 

@@ -1,0 +1,20 @@
+
+/* <style id="akut-ops-v6-styles"> */
+  .akut-modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(2px);z-index:9998;display:none}
+  .akut-modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9999;display:none;
+    min-width:560px;max-width:min(92vw,760px);background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid rgba(0,0,0,.12);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.25);color:#111;font:600 14px system-ui}
+  .akut-modal .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(0,0,0,.1)}
+  .akut-modal .hdr .ttl{font:800 16px system-ui}
+  .akut-modal .hdr .x{border:0;background:transparent;font:800 18px/1 system-ui;opacity:.55;cursor:pointer}
+  .akut-modal .body{padding:12px 14px}
+  .akut-modal .row{display:flex;gap:10px;align-items:center;margin:8px 0}
+  .akut-modal input,.akut-modal select{height:36px;border-radius:10px;border:1px solid rgba(0,0,0,.15);padding:0 10px;font:600 13px system-ui;flex:1;background:rgba(255,255,255,.92)}
+  .akut-modal .btn{height:36px;border-radius:10px;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.85);padding:0 10px;font:800 13px system-ui;cursor:pointer}
+  .akut-modal .btn.danger{background:#ffecec;border-color:#ffc9c9;color:#b00020}
+  .akut-modal .grid{display:grid;grid-template-columns:1fr auto auto auto auto;gap:8px;align-items:center}
+  .akut-modal .table{max-height:40vh;overflow:auto;border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:6px}
+  .akut-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.18);color:#fff}
+  .akut-ops-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:6px 10px;font:800 12px system-ui}
+  .akut-ops-btn{height:34px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.18);color:#fff;font:800 12px system-ui;cursor:pointer}
+/* </style> */
