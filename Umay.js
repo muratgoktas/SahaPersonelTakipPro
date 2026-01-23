@@ -71,7 +71,7 @@
     mask = document.createElement('div'); mask.className='akut-modal-mask'; mask.id='akut-op-mask';
     modal = document.createElement('div'); modal.className='akut-modal'; modal.id='akut-op-modal';
     modal.innerHTML = `
-      <div class="hdr"><div class="ttl">Operasyon Yöneticisi</div><button class="x" id="akut-op-close">×</button></div>
+      <div class="hdr" style="color:blue;" ><div class="ttl">Operasyon Yöneticisi</div><button class="x" id="akut-op-close">×</button></div>
       <div class="body">
         <div class="row">
           <input id="opName" placeholder="Operasyon adı (örn. Kartepe 2025/10)" />
@@ -82,13 +82,13 @@
             <option value="Lojistik">Lojistik</option>
             <option value="Diğer">Diğer</option>
           </select>
-          <button class="btn" id="btnYeni">Yeni</button>
-          <button class="btn" id="btnDuzenle">Düzelt</button>
+          <button class="btn" id="btnYeni" style="color:blue;">Yeni</button>
+          <button class="btn" id="btnDuzenle" style="color:orange;">Düzelt</button>
         </div>
         <div class="table" id="opTable"></div>
         <div class="row" style="justify-content:flex-end">
-          <button class="btn" id="btnAc">Aç</button>
-          <button class="btn danger" id="btnSil">Sil</button>
+          <button class="btn" id="btnAc" style="color:#BD11A1;">Aç</button>
+          <button class="btn danger" id="btnSil" style="color:red;">Sil</button>
         </div>
       </div>`;
     document.body.appendChild(mask); document.body.appendChild(modal);
@@ -112,12 +112,12 @@
     const rows = ops.map(o=>{
       const sel = o.id===act ? 'checked' : '';
       const dt = new Date(o.updatedAt||o.createdAt).toLocaleString('tr-TR');
-      return `<div class="grid" data-id="${o.id}">
+      return `<div class="grid" style=" background-color:rgba(192,192,192,0.3);" data-id="${o.id}">
         <div><label><input type="radio" name="opSel" value="${o.id}" ${sel}/> <b>${o.name}</b> <small style="opacity:.7">• ${o.type}</small></label></div>
         <div><small style="opacity:.6">${dt}</small></div>
-        <div><button class="btn" data-act="ac">Aç</button></div>
-        <div><button class="btn" data-act="duzelt">Düzelt</button></div>
-        <div><button class="btn danger" data-act="sil">Sil</button></div>
+        <div><button class="btn" data-act="ac" style="color:#BD11A1;">Aç</button></div>
+        <div><button class="btn" data-act="duzelt"style="color:orange;">Düzelt</button></div>
+        <div><button class="btn danger" data-act="sil"style="color:red;">Sil</button></div>
       </div>`;
     }).join('') || '<div style="opacity:.7">Kayıt yok. Yeni bir operasyon ekleyin.</div>';
     wrap.innerHTML = rows;
